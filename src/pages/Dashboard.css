@@ -1,0 +1,70 @@
+/* Summary Cards */
+.dash-card {
+  background-color: #ffffff;
+  border: none;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(10, 37, 64, 0.04);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dash-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 22px rgba(10, 37, 64, 0.08);
+}
+
+.dash-icon-box {
+  width: 50px;
+  height: 50px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  flex-shrink: 0;
+}
+
+/* Soft Icon Backgrounds */
+.bg-blue-soft {
+  background-color: rgba(13, 110, 253, 0.12);
+  color: #0d6efd;
+}
+
+.bg-teal-soft {
+  background-color: rgba(16, 185, 129, 0.12);
+  color: #10b981;
+}
+
+.bg-amber-soft {
+  background-color: rgba(245, 158, 11, 0.12);
+  color: #f59e0b;
+}
+
+.bg-red-soft {
+  background-color: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+/* Badges */
+.badge-soft-teal {
+  background-color: rgba(16, 185, 129, 0.15);
+  color: #059669;
+  font-weight: 600;
+}
+
+.badge-soft-amber {
+  background-color: rgba(245, 158, 11, 0.15);
+  color: #d97706;
+  font-weight: 600;
+}
+
+.badge-soft-red {
+  background-color: rgba(239, 68, 68, 0.15);
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.badge-soft-blue {
+  background-color: rgba(13, 110, 253, 0.15);
+  color: #0d6efd;
+  font-weight: 600;
+}

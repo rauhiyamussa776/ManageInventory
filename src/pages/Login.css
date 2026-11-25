@@ -1,0 +1,76 @@
+/* Pazia la nyuma (Backdrop) la Modal */
+.custom-modal-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(10, 37, 64, 0.75); /* Bluu iliyokolea yenye uwazi */
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1050;
+  padding: 15px;
+}
+
+/* Boksi lenyewe la Login Modal */
+.login-modal-card {
+  background-color: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.25);
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
+}
+
+/* Sehemu ya juu ya Modal */
+.login-modal-header {
+  background: linear-gradient(135deg, #0a2540 0%, #0d6efd 100%);
+  color: #ffffff;
+  padding: 25px 20px;
+  text-align: center;
+  position: relative;
+}
+
+/* Input za Username na Password */
+.login-input {
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid #dce1e7;
+  transition: all 0.2s;
+}
+
+.login-input:focus {
+  border-color: #0d6efd;
+  box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.15);
+}
+
+/* Kitufe cha Login */
+.btn-login-submit {
+  background-color: #0d6efd;
+  border: none;
+  border-radius: 8px;
+  padding: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  transition: all 0.2s;
+}
+
+.btn-login-submit:hover {
+  background-color: #0b5ed7;
+  transform: translateY(-1px);
+}
+
+/* Animation ya Modal ikifunguka */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-25px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
