@@ -1,0 +1,92 @@
+
+/* STOCK MOVEMENT HISTORY */
+
+.stock-movements-page {
+  width: 100%;
+}
+
+.movement-card-header {
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+.movement-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 0 20px 20px;
+}
+
+.movement-search {
+  width: 100%;
+  max-width: 420px;
+}
+
+.movement-search .form-control,
+.movement-search .input-group-text {
+  min-height: 42px;
+}
+
+.movement-filter {
+  width: 190px;
+}
+
+.movement-filter .form-select {
+  min-height: 42px;
+}
+
+.movement-table {
+  min-width: 700px;
+}
+
+.movement-table thead th {
+  white-space: nowrap;
+  font-size: 13px;
+  color: #5b6472;
+  font-weight: 600;
+  padding: 15px 16px;
+}
+
+.movement-table tbody td {
+  padding: 16px;
+  font-size: 14px;
+}
+
+.movement-type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.movement-type-in {
+  color: #198754;
+  background: #e7f5ed;
+}
+
+.movement-type-out {
+  color: #dc3545;
+  background: #fdebed;
+}
+
+@media (max-width: 576px) {
+  .movement-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0 15px 18px;
+  }
+
+  .movement-search,
+  .movement-filter {
+    width: 100%;
+    max-width: none;
+  }
+
+  .movement-table tbody td,
+  .movement-table thead th {
+    padding: 12px;
+  }
+}

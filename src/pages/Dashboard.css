@@ -1,70 +1,454 @@
-/* Summary Cards */
-.dash-card {
+/* ==============================
+   DASHBOARD GENERAL
+============================== */
+
+.dashboard-page {
+  width: 100%;
+  padding: 22px;
+  background-color: transparent;
+  color: #334155;
+}
+
+.dashboard-page h4 {
+  font-size: 1.45rem;
+}
+
+.dashboard-page .card {
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
   background-color: #ffffff;
-  border: none;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(10, 37, 64, 0.04);
+}
+
+.dashboard-page .dash-card {
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.dash-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 22px rgba(10, 37, 64, 0.08);
+.dashboard-page .dash-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.07);
 }
 
-.dash-icon-box {
-  width: 50px;
-  height: 50px;
+/* ==============================
+   DASHBOARD ICON BOXES
+============================== */
+
+.dashboard-page .dash-icon-box {
+  width: 48px;
+  height: 48px;
   border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.4rem;
+  font-size: 1.35rem;
   flex-shrink: 0;
 }
 
-/* Soft Icon Backgrounds */
-.bg-blue-soft {
-  background-color: rgba(13, 110, 253, 0.12);
+.dashboard-page .bg-blue-soft {
+  background-color: #e8f1ff;
   color: #0d6efd;
 }
 
-.bg-teal-soft {
-  background-color: rgba(16, 185, 129, 0.12);
-  color: #10b981;
+.dashboard-page .bg-teal-soft {
+  background-color: #e5f8f3;
+  color: #10a37f;
 }
 
-.bg-amber-soft {
-  background-color: rgba(245, 158, 11, 0.12);
-  color: #f59e0b;
+.dashboard-page .bg-red-soft {
+  background-color: #fff0f0;
+  color: #dc3545;
 }
 
-.bg-red-soft {
-  background-color: rgba(239, 68, 68, 0.12);
-  color: #ef4444;
+.dashboard-page .bg-amber-soft {
+  background-color: #fff7e6;
+  color: #d99a00;
 }
 
-/* Badges */
-.badge-soft-teal {
-  background-color: rgba(16, 185, 129, 0.15);
-  color: #059669;
+/* ==============================
+   DASHBOARD BADGES
+============================== */
+
+.dashboard-page .badge-soft-teal {
+  background-color: #e5f8f3;
+  color: #0f9473;
+  padding: 6px 9px;
   font-weight: 600;
 }
 
-.badge-soft-amber {
-  background-color: rgba(245, 158, 11, 0.15);
-  color: #d97706;
+.dashboard-page .badge-soft-red {
+  background-color: #fff0f0;
+  color: #dc3545;
+  padding: 6px 9px;
   font-weight: 600;
 }
 
-.badge-soft-red {
-  background-color: rgba(239, 68, 68, 0.15);
-  color: #dc2626;
-  font-weight: 600;
-}
-
-.badge-soft-blue {
-  background-color: rgba(13, 110, 253, 0.15);
+.dashboard-page .badge-soft-blue {
+  background-color: #e8f1ff;
   color: #0d6efd;
+  padding: 6px 9px;
   font-weight: 600;
 }
+
+.dashboard-page .badge-soft-amber {
+  background-color: #fff5dc;
+  color: #b77900;
+  padding: 6px 9px;
+  font-weight: 600;
+}
+
+/* ==============================
+   DASHBOARD TABLES
+============================== */
+
+.dashboard-page .table {
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.dashboard-page .table th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: 12px 10px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.dashboard-page .table td {
+  padding: 13px 10px;
+  color: #475569;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.dashboard-page .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.dashboard-page .table-hover tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+/* ==============================
+   DASHBOARD BUTTONS
+============================== */
+
+.dashboard-page .btn {
+  border-radius: 7px;
+}
+
+.dashboard-page .btn-outline-primary {
+  font-weight: 500;
+}
+
+/* ==============================
+   TABLET RESPONSIVENESS
+============================== */
+
+@media (max-width: 991.98px) {
+  .dashboard-page {
+    padding: 18px;
+  }
+
+  .dashboard-page .dash-icon-box {
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+  }
+}
+
+/* ==============================
+   MOBILE RESPONSIVENESS
+============================== */
+
+@media (max-width: 575.98px) {
+  .dashboard-page {
+    padding: 14px;
+  }
+
+  .dashboard-page h4 {
+    font-size: 1.2rem;
+  }
+
+  .dashboard-page .card {
+    border-radius: 10px;
+  }
+
+  .dashboard-page .dash-card {
+    padding: 14px !important;
+  }
+
+  .dashboard-page .dash-icon-box {
+    width: 40px;
+    height: 40px;
+    font-size: 1.1rem;
+  }
+
+  .dashboard-page .table {
+    font-size: 0.78rem;
+  }
+
+  .dashboard-page .table th,
+  .dashboard-page .table td {
+    padding: 10px 8px;
+  }
+}
+
+/* ==============================
+   DASHBOARD PRINT
+============================== */
+
+@media print {
+  .dashboard-page .dash-card {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+  }
+
+  .dashboard-page .dash-card:hover {
+    transform: none;
+  }
+}
+
+
+/* ==============================
+   INVENTORY PAGE
+============================== */
+
+.inventory-page {
+  width: 100%;
+  padding: 22px;
+  color: #334155;
+}
+
+.inventory-page h4 {
+  font-size: 1.45rem;
+}
+
+.inventory-page .inventory-card {
+  border: 1px solid #edf0f5;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+}
+
+.inventory-page .table {
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+
+.inventory-page .table th {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: #64748b;
+  padding: 13px 12px;
+  border-bottom: 1px solid #e9edf3;
+}
+
+.inventory-page .table td {
+  padding: 14px 12px;
+  color: #475569;
+  border-bottom: 1px solid #f0f2f5;
+}
+
+.inventory-page .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.inventory-page .table-hover tbody tr:hover {
+  background-color: #f8fafc;
+}
+
+.inventory-page .btn {
+  border-radius: 7px;
+}
+
+.inventory-page .inventory-status-in {
+  background: #e5f8f3;
+  color: #0f9473;
+  padding: 7px 10px;
+}
+
+.inventory-page .inventory-status-out {
+  background: #fff0f0;
+  color: #dc3545;
+  padding: 7px 10px;
+}
+
+/* INVENTORY MODALS */
+
+.inventory-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+  overflow-y: auto;
+}
+
+.inventory-modal-backdrop .modal-dialog {
+  width: 100%;
+  max-width: 500px;
+  margin: auto;
+}
+
+.inventory-modal-backdrop .modal-content {
+  background-color: #eaf4ff;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 991.98px) {
+  .inventory-page {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .inventory-page {
+    padding: 14px;
+  }
+
+  .inventory-page h4 {
+    font-size: 1.2rem;
+  }
+
+  .inventory-page .inventory-card {
+    padding: 14px !important;
+  }
+
+  .inventory-page .table {
+    font-size: 0.78rem;
+  }
+
+  .inventory-page .table th,
+  .inventory-page .table td {
+    padding: 10px 8px;
+  }
+}
+
+/* Inventory Category Management */
+
+.category-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 230px;
+  overflow-y: auto;
+}
+
+.category-list-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid #e8edf3;
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 0.9rem;
+}
+
+.inventory-page .form-select,
+.inventory-page .form-control {
+  min-height: 40px;
+  
+}
+
+.inventory-page .table th {
+  white-space: nowrap;
+}
+
+.inventory-page .table td {
+  white-space: nowrap;
+}
+
+/* INVENTORY MODAL IMPROVEMENTS */
+
+.inventory-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.inventory-modal-backdrop .modal-dialog {
+  width: 100%;
+  max-width: 520px;
+  margin: auto;
+}
+
+.inventory-modal-backdrop .modal-content {
+  width: 100%;
+  border: none;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.inventory-modal-backdrop .modal-header {
+  padding: 18px 22px;
+  gap: 12px;
+}
+
+.inventory-modal-backdrop .modal-title {
+  font-size: 18px;
+}
+
+.inventory-modal-backdrop .modal-body {
+  padding: 24px;
+  max-height: 65vh;
+  overflow-y: auto;
+}
+
+.inventory-modal-backdrop .modal-footer {
+  padding: 16px 24px;
+  gap: 10px;
+}
+
+.inventory-modal-backdrop .form-label {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.inventory-modal-backdrop .form-control,
+.inventory-modal-backdrop .form-select {
+  min-height: 44px;
+  padding: 10px 12px;
+}
+
+.inventory-modal-backdrop .alert {
+  padding: 13px 15px;
+  line-height: 1.6;
+}
+
+.inventory-modal-backdrop .input-group .form-control {
+  min-width: 0;
+}
+
+@media (max-width: 576px) {
+  .inventory-modal-backdrop {
+    padding: 12px;
+  }
+
+  .inventory-modal-backdrop .modal-body {
+    padding: 18px;
+  }
+
+  .inventory-modal-backdrop .modal-header,
+  .inventory-modal-backdrop .modal-footer {
+    padding: 14px 18px;
+  }
+
+  .inventory-modal-backdrop .modal-footer {
+    flex-wrap: wrap;
+  }
+}
+
+
+

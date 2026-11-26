@@ -1,0 +1,49 @@
+.stock-out-page .available-stock-input {
+  background-color: #eaf3ff !important;
+  color: #0d6efd;
+  font-weight: 700;
+}
+
+.stock-out-page .stock-out-modal {
+  width: 100%;
+  max-width: 620px;
+}
+
+.stock-out-page .quantity-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #fff3e0;
+  color: #b66a00;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.stock-out-page .batch-number {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 5px;
+  background: #eaf3ff;
+  color: #0d6efd;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.stock-out-page .stock-modal-body {
+  background-color: #f0f6ff;
+}
+
+@media (max-width: 576px) {
+  .stock-out-page .stock-out-modal {
+    max-width: 95%;
+  }
+}
+.remaining-stock-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  background: #e8f7ee;
+  color: #198754;
+  font-weight: 700;
+  font-size: 13px;
+}

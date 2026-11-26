@@ -12,10 +12,31 @@ import {
 import Login from './pages/Login';
 import Sidebar from './components/Sidebar';
 import Navbar from './components/Navbar';
+
+// Main Pages
 import Dashboard from './pages/Dashboard';
 import Inventory from './pages/Inventory';
+import Ordering from './pages/Ordering';
+import Storage from './pages/Storage';
+import StockIn from './pages/StockIn';
+import StockOut from './pages/StockOut';
+import StockMovements from './pages/StockMovements';
 
 import './App.css';
+
+
+// Temporary Pages
+// Tutabadilisha hizi kuwa pages halisi baadaye.
+function ComingSoon({ title }) {
+  return (
+    <div className="p-4">
+      <h4 className="fw-bold">{title}</h4>
+      <p className="text-muted">
+        This page will be developed in the next step.
+      </p>
+    </div>
+  );
+}
 
 // Dashboard Layout
 function AppLayout() {
@@ -33,8 +54,14 @@ function AppLayout() {
       )}
 
       {/* Sidebar */}
-      <aside className={`sidebar-container ${sidebarOpen ? 'sidebar-open' : ''}`}>
-        <Sidebar closeSidebar={() => setSidebarOpen(false)} />
+      <aside
+        className={`sidebar-container ${
+          sidebarOpen ? 'sidebar-open' : ''
+        }`}
+      >
+        <Sidebar
+          closeSidebar={() => setSidebarOpen(false)}
+        />
       </aside>
 
       {/* Main Section */}
@@ -88,10 +115,50 @@ function App() {
 
         {/* Dashboard Layout Routes */}
         <Route element={<AppLayout />}>
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/inventory" element={<Inventory />} />
 
-          {/* Pages za baadaye zitaongezwa hapa */}
+          {/* Dashboard */}
+          <Route
+            path="/dashboard"
+            element={<Dashboard />}
+          />
+
+          {/* Inventory & Tracking */}
+          <Route
+            path="/inventory"
+            element={<Inventory />}
+          />
+
+          <Route
+            path="/stock-in"
+            element={<StockIn />}
+
+          />
+
+          <Route
+            path="/stock-out"
+            element={<StockOut  />}
+          />
+
+          <Route
+            path="/stock-batches"
+            element={<ComingSoon title="Stock Batches" />}
+          />
+
+          <Route
+            path="/stock-movements"
+            element={<StockMovements />}
+          />
+
+          {/* Other Modules */}
+          <Route
+            path="/ordering"
+            element={<Ordering />}
+          />
+
+          <Route
+            path="/storage"
+            element={<Storage />}
+          />
 
         </Route>
 

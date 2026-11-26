@@ -2,305 +2,264 @@
 import React, { useState } from 'react';
 import './Dashboard.css';
 
+const initialCategories = [
+  'Meat',
+  'Rice',
+  'Sugar',
+  'Flour',
+  'Cooking Oil'
+];
+
+const initialProducts = [
+  { id: 'PRD-001', name: 'Basmati Rice', category: 'Rice', stock: 0 },
+  { id: 'PRD-002', name: 'Beef', category: 'Meat', stock: 0 },
+  { id: 'PRD-003', name: 'Sugar', category: 'Sugar', stock: 0 },
+  { id: 'PRD-004', name: 'Wheat Flour', category: 'Flour', stock: 0 },
+  { id: 'PRD-005', name: 'Cooking Oil', category: 'Cooking Oil', stock: 0 },
+  { id: 'PRD-006', name: 'Goat Meat', category: 'Meat', stock: 0 },
+  { id: 'PRD-007', name: 'Chicken', category: 'Meat', stock: 0 }
+];
+
+// Read Stock In batches
+const readStockInHistory = () => {
+  try {
+    const saved = localStorage.getItem('rahanStockInHistory');
+    const parsed = saved ? JSON.parse(saved) : [];
+
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+};
+
 const Inventory = () => {
-  // Initial Products
-  const [products, setProducts] = useState([
-    {
-      id: 'PRD-001',
-      name: 'Basmati Rice (50Kg)',
-      category: 'Food & Grains',
-      buyPrice: 95000,
-      sellPrice: 115000,
-      stock: 45,
-      minLevel: 10
-    },
-    {
-      id: 'PRD-002',
-      name: 'Cooking Oil (20L)',
-      category: 'Cooking Oils',
-      buyPrice: 58000,
-      sellPrice: 68000,
-      stock: 4,
-      minLevel: 10
-    },
-    {
-      id: 'PRD-003',
-      name: 'Sugar (25Kg Bag)',
-      category: 'Food & Grains',
-      buyPrice: 62000,
-      sellPrice: 72000,
-      stock: 2,
-      minLevel: 8
-    },
-    {
-      id: 'PRD-004',
-      name: 'Washing Powder (Carton)',
-      category: 'Cleaning',
-      buyPrice: 28000,
-      sellPrice: 34000,
-      stock: 22,
-      minLevel: 5
-    }
-  ]);
+  const [products, setProducts] = useState(initialProducts);
+  const [categories, setCategories] = useState(initialCategories);
 
-  // Stock Movement History
-  const [movements, setMovements] = useState([
-    {
-      id: 'TRK-102',
-      date: 'Today, 10:30 AM',
-      product: 'Basmati Rice (50Kg)',
-      type: 'Stock In',
-      qty: 30,
-      note: 'Supplier Delivery #44'
-    },
-    {
-      id: 'TRK-101',
-      date: 'Today, 09:45 AM',
-      product: 'Cooking Oil (20L)',
-      type: 'Stock Out',
-      qty: 5,
-      note: 'Customer Sale'
-    }
-  ]);
+  const [stockInHistory] = useState(readStockInHistory);
 
-  // Search and Filter
   const [searchTerm, setSearchTerm] = useState('');
-  const [categoryFilter, setCategoryFilter] = useState('All');
+  const [selectedCategory, setSelectedCategory] = useState('All');
 
-  // Modal States
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
 
-  const [movementModal, setMovementModal] = useState({
-    show: false,
-    type: 'Stock In',
-    product: null
-  });
+  const [newProductName, setNewProductName] = useState('');
+  const [newProductCategory, setNewProductCategory] = useState('');
 
-  // New Product Form
-  const [newProduct, setNewProduct] = useState({
-    name: '',
-    category: 'Food & Grains',
-    buyPrice: '',
-    sellPrice: '',
-    stock: '',
-    minLevel: 5
-  });
+  const [newCategoryName, setNewCategoryName] = useState('');
+  const [categoryMessage, setCategoryMessage] = useState('');
 
-  const [moveQty, setMoveQty] = useState('');
-  const [moveNote, setMoveNote] = useState('');
-  const [errorMsg, setErrorMsg] = useState('');
+  const [selectedProduct, setSelectedProduct] = useState(null);
+  const [modalType, setModalType] = useState('');
 
-  // Filter Products
-  const filteredProducts = products.filter((item) => {
+  // Calculate available stock from remaining batch quantities
+  const getAvailableStock = (productName) => {
+    return stockInHistory
+      .filter((batch) => batch.productName === productName)
+      .reduce((total, batch) => {
+        const remaining =
+          batch.quantityRemaining !== undefined
+            ? Number(batch.quantityRemaining)
+            : Number(batch.quantity);
+
+        return total + Math.max(0, remaining || 0);
+      }, 0);
+  };
+
+  // Search and category filter
+  const filteredProducts = products.filter((product) => {
+    const search = searchTerm.toLowerCase();
+
     const matchesSearch =
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.id.toLowerCase().includes(searchTerm.toLowerCase());
+      product.name.toLowerCase().includes(search) ||
+      product.id.toLowerCase().includes(search) ||
+      product.category.toLowerCase().includes(search);
 
     const matchesCategory =
-      categoryFilter === 'All' || item.category === categoryFilter;
+      selectedCategory === 'All' ||
+      product.category === selectedCategory;
 
     return matchesSearch && matchesCategory;
   });
 
-  // Add New Product
+  // Generate product code
+  const generateProductCode = () => {
+    const nextNumber = products.reduce((max, product) => {
+      const number = Number(product.id.split('-')[1]);
+      return Math.max(max, number);
+    }, 0) + 1;
+
+    return `PRD-${String(nextNumber).padStart(3, '0')}`;
+  };
+
+  // Add new category
+  const handleAddCategory = (e) => {
+    e.preventDefault();
+
+    const categoryName = newCategoryName.trim();
+
+    if (!categoryName) return;
+
+    const exists = categories.some(
+      (category) =>
+        category.toLowerCase() === categoryName.toLowerCase()
+    );
+
+    if (exists) {
+      setCategoryMessage('This category already exists.');
+      return;
+    }
+
+    setCategories((prev) => [...prev, categoryName]);
+    setNewCategoryName('');
+    setCategoryMessage('');
+    setShowCategoryModal(false);
+  };
+
+  // Add new product
   const handleAddProduct = (e) => {
     e.preventDefault();
 
-    const nextNumber = products.length + 1;
+    const name = newProductName.trim();
 
-    const created = {
-      id: `PRD-${String(nextNumber).padStart(3, '0')}`,
-      name: newProduct.name.trim(),
-      category: newProduct.category,
-      buyPrice: Number(newProduct.buyPrice),
-      sellPrice: Number(newProduct.sellPrice),
-      stock: Number(newProduct.stock),
-      minLevel: Number(newProduct.minLevel)
-    };
+    if (!name || !newProductCategory) return;
 
-    if (
-      !created.name ||
-      created.buyPrice <= 0 ||
-      created.sellPrice <= 0 ||
-      created.stock < 0 ||
-      created.minLevel < 0
-    ) {
+    const exists = products.some(
+      (product) =>
+        product.name.toLowerCase() === name.toLowerCase()
+    );
+
+    if (exists) {
+      alert('This product already exists.');
       return;
     }
 
-    setProducts((prev) => [created, ...prev]);
+    const newProduct = {
+      id: generateProductCode(),
+      name,
+      category: newProductCategory,
+      stock: 0
+    };
 
-    if (created.stock > 0) {
-      setMovements((prev) => [
-        {
-          id: `TRK-${100 + prev.length + 1}`,
-          date: 'Just now',
-          product: created.name,
-          type: 'Stock In',
-          qty: created.stock,
-          note: 'Initial Opening Stock'
-        },
-        ...prev
-      ]);
-    }
+    setProducts((prev) => [...prev, newProduct]);
 
-    setNewProduct({
-      name: '',
-      category: 'Food & Grains',
-      buyPrice: '',
-      sellPrice: '',
-      stock: '',
-      minLevel: 5
-    });
-
+    setNewProductName('');
+    setNewProductCategory('');
     setShowAddModal(false);
   };
 
-  // Open Stock Movement Modal
-  const openMovementModal = (type, product = products[0]) => {
-    if (!product) return;
-
-    setErrorMsg('');
-    setMoveQty('');
-    setMoveNote('');
-
-    setMovementModal({
-      show: true,
-      type,
-      product
+  // Open View or Edit modal
+  const openProductModal = (product, type) => {
+    setSelectedProduct({
+      ...product,
+      stock: getAvailableStock(product.name)
     });
+
+    setModalType(type);
   };
 
-  // Record Stock In / Stock Out
-  const handleMovementSubmit = (e) => {
+  // Save edited product
+  const handleEditProduct = (e) => {
     e.preventDefault();
 
-    const qty = Number(moveQty);
-    const targetProduct = movementModal.product;
+    const name = selectedProduct.name.trim();
 
-    if (!targetProduct || !Number.isInteger(qty) || qty <= 0) {
-      setErrorMsg('Please enter a valid whole-number quantity.');
-      return;
-    }
+    if (!name) return;
 
-    const currentProduct = products.find(
-      (item) => item.id === targetProduct.id
+    const duplicate = products.some(
+      (product) =>
+        product.id !== selectedProduct.id &&
+        product.name.toLowerCase() === name.toLowerCase()
     );
 
-    if (!currentProduct) {
-      setErrorMsg('Product not found.');
+    if (duplicate) {
+      alert('This product name already exists.');
       return;
     }
 
-    if (
-      movementModal.type === 'Stock Out' &&
-      qty > currentProduct.stock
-    ) {
-      setErrorMsg(
-        `Insufficient stock! Only ${currentProduct.stock} units available.`
-      );
-      return;
-    }
-
-    // Update Product Stock
     setProducts((prev) =>
-      prev.map((item) => {
-        if (item.id === targetProduct.id) {
-          const newStock =
-            movementModal.type === 'Stock In'
-              ? item.stock + qty
-              : item.stock - qty;
-
-          return {
-            ...item,
-            stock: newStock
-          };
-        }
-
-        return item;
-      })
+      prev.map((product) =>
+        product.id === selectedProduct.id
+          ? {
+              ...product,
+              name,
+              category: selectedProduct.category
+            }
+          : product
+      )
     );
 
-    // Add Movement Record
-    setMovements((prev) => [
-      {
-        id: `TRK-${100 + prev.length + 1}`,
-        date: 'Just now',
-        product: currentProduct.name,
-        type: movementModal.type,
-        qty,
-        note:
-          moveNote ||
-          (movementModal.type === 'Stock In'
-            ? 'Restocked'
-            : 'Issued / Sold')
-      },
-      ...prev
-    ]);
-
-    setMovementModal({
-      show: false,
-      type: 'Stock In',
-      product: null
-    });
-
-    setMoveQty('');
-    setMoveNote('');
-    setErrorMsg('');
+    setSelectedProduct(null);
+    setModalType('');
   };
 
-  return (
-    <div className="container-fluid px-0">
+  const closeProductModal = () => {
+    setSelectedProduct(null);
+    setModalType('');
+  };
 
-      {/* HEADER AND ACTION BUTTONS */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+  // Calculate total stock for selected category
+  const categoryProducts = products.filter(
+    (product) =>
+      selectedCategory !== 'All' &&
+      product.category === selectedCategory
+  );
+
+  const categoryAvailableStock = categoryProducts.reduce(
+    (total, product) =>
+      total + getAvailableStock(product.name),
+    0
+  );
+
+  return (
+    <div className="inventory-page">
+
+      {/* PAGE HEADER */}
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
 
         <div>
           <h4 className="fw-bold text-dark mb-1">
-            Inventory & Stock Tracking
+            Inventory List
           </h4>
 
           <p className="text-muted small mb-0">
-            Manage products, record incoming deliveries and track outgoing stock.
+            View and manage products available in your store.
           </p>
         </div>
 
         <div className="d-flex flex-wrap gap-2">
 
           <button
-            className="btn btn-success btn-sm px-3 py-2 fw-semibold shadow-sm"
-            onClick={() => openMovementModal('Stock In')}
+            className="btn btn-outline-primary px-3 py-2 fw-semibold"
+            onClick={() => {
+              setCategoryMessage('');
+              setShowCategoryModal(true);
+            }}
           >
-            <i className="bi bi-plus-circle me-1"></i>
-            Stock In
+            <i className="bi bi-tags me-2"></i>
+            Manage Categories
           </button>
 
           <button
-            className="btn btn-warning text-dark btn-sm px-3 py-2 fw-semibold shadow-sm"
-            onClick={() => openMovementModal('Stock Out')}
-          >
-            <i className="bi bi-dash-circle me-1"></i>
-            Stock Out
-          </button>
-
-          <button
-            className="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm"
+            className="btn btn-primary px-3 py-2 fw-semibold"
             onClick={() => setShowAddModal(true)}
           >
-            <i className="bi bi-box-seam me-1"></i>
+            <i className="bi bi-plus-circle me-2"></i>
             Add Product
           </button>
 
         </div>
       </div>
 
-      {/* PRODUCTS INVENTORY TABLE */}
-      <div className="card dash-card p-3 mb-4">
+      {/* INVENTORY TABLE */}
+      <div className="card inventory-card p-3">
 
-        <div className="row g-2 align-items-center mb-3">
+        <div className="row align-items-center g-3 mb-3">
 
-          <div className="col-12 col-md-5">
-            <div className="input-group input-group-sm">
+          {/* SEARCH */}
+          <div className="col-12 col-lg-5">
+            <div className="input-group">
 
               <span className="input-group-text bg-light">
                 <i className="bi bi-search text-muted"></i>
@@ -309,7 +268,7 @@ const Inventory = () => {
               <input
                 type="text"
                 className="form-control"
-                placeholder="Search product name or code..."
+                placeholder="Search product, code or category..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />
@@ -317,104 +276,172 @@ const Inventory = () => {
             </div>
           </div>
 
-          <div className="col-12 col-md-3">
+          {/* CATEGORY FILTER */}
+          <div className="col-12 col-lg-4">
             <select
-              className="form-select form-select-sm"
-              value={categoryFilter}
-              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="form-select"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
             >
               <option value="All">All Categories</option>
-              <option value="Food & Grains">Food & Grains</option>
-              <option value="Cooking Oils">Cooking Oils</option>
-              <option value="Cleaning">Cleaning</option>
-              <option value="Beverages">Beverages</option>
+
+              {categories.map((category) => (
+                <option key={category} value={category}>
+                  {category}
+                </option>
+              ))}
             </select>
           </div>
 
-          <div className="col-12 col-md-4 text-md-end">
+          {/* PRODUCT COUNT */}
+          <div className="col-12 col-lg-3 text-lg-end">
             <span className="badge bg-light text-dark border px-3 py-2">
-              Showing {filteredProducts.length} Products
+              {filteredProducts.length} Products
             </span>
           </div>
 
         </div>
 
+        {/* CATEGORY QUICK FILTER */}
+        <div className="d-flex flex-wrap gap-2 mb-3">
+
+          <button
+            className={`btn btn-sm ${
+              selectedCategory === 'All'
+                ? 'btn-primary'
+                : 'btn-outline-secondary'
+            }`}
+            onClick={() => setSelectedCategory('All')}
+          >
+            All
+          </button>
+
+          {categories.map((category) => (
+            <button
+              key={category}
+              className={`btn btn-sm ${
+                selectedCategory === category
+                  ? 'btn-primary'
+                  : 'btn-outline-secondary'
+              }`}
+              onClick={() => setSelectedCategory(category)}
+            >
+              {category}
+            </button>
+          ))}
+
+        </div>
+
+        {/* CATEGORY AVAILABLE STOCK SUMMARY */}
+        {selectedCategory !== 'All' && (
+          <div className="card border-0 bg-light p-3 mb-3">
+
+            <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+
+              <div>
+                <h6 className="fw-bold mb-1">
+                  {selectedCategory} Available Stock
+                </h6>
+
+                <p className="text-muted small mb-0">
+                  Total remaining stock for products in this category.
+                </p>
+              </div>
+
+              <div className="text-md-end">
+                <h4 className="fw-bold text-primary mb-0">
+                  {categoryAvailableStock.toLocaleString()} kg
+                </h4>
+
+                <small className="text-muted">
+                  Total available stock
+                </small>
+              </div>
+
+            </div>
+          </div>
+        )}
+
+        {/* TABLE */}
         <div className="table-responsive">
 
           <table className="table table-hover align-middle mb-0">
 
-            <thead className="table-light small text-muted">
+            <thead className="table-light">
               <tr>
-                <th>Code</th>
+                <th>Product Code</th>
                 <th>Product Name</th>
                 <th>Category</th>
-                <th>Selling Price</th>
-                <th>In Stock</th>
-                <th>Status</th>
-                <th className="text-end">Quick Actions</th>
+                <th>Available Stock (kg)</th>
+                <th>Stock Status</th>
+                <th className="text-end">Action</th>
               </tr>
             </thead>
 
-            <tbody className="small">
+            <tbody>
 
               {filteredProducts.length > 0 ? (
-                filteredProducts.map((item) => {
-                  const isLow = item.stock <= item.minLevel;
+                filteredProducts.map((product) => {
+
+                  const availableStock = getAvailableStock(product.name);
+                  const isAvailable = availableStock > 0;
 
                   return (
-                    <tr key={item.id}>
+                    <tr key={product.id}>
 
                       <td className="fw-bold text-primary">
-                        {item.id}
+                        {product.id}
                       </td>
 
                       <td className="fw-semibold text-dark">
-                        {item.name}
+                        {product.name}
                       </td>
-
-                      <td>{item.category}</td>
 
                       <td>
-                        TZS {item.sellPrice.toLocaleString()}
+                        <span className="badge bg-light text-dark border">
+                          {product.category}
+                        </span>
                       </td>
 
-                      <td className="fw-bold fs-6">
-                        {item.stock}
+                      <td className="fw-bold">
+                        {availableStock.toLocaleString()} kg
                       </td>
 
                       <td>
                         <span
                           className={`badge rounded-pill ${
-                            isLow
-                              ? 'badge-soft-amber'
-                              : 'badge-soft-teal'
+                            isAvailable
+                              ? 'inventory-status-in'
+                              : 'inventory-status-out'
                           }`}
                         >
-                          {isLow ? 'Low Stock' : 'In Stock'}
+                          {isAvailable ? 'In Stock' : 'Out of Stock'}
                         </span>
                       </td>
 
                       <td className="text-end">
-                        <div className="btn-group btn-group-sm">
+                        <div className="d-flex justify-content-end gap-2">
 
                           <button
-                            className="btn btn-outline-success"
-                            title="Stock In"
+                            className="btn btn-sm btn-outline-primary"
+                            title="View Product"
                             onClick={() =>
-                              openMovementModal('Stock In', item)
+                              openProductModal(product, 'view')
                             }
                           >
-                            + In
+                            <i className="bi bi-eye me-1"></i>
+                            View
                           </button>
 
                           <button
-                            className="btn btn-outline-danger"
-                            title="Stock Out"
+                            className="btn btn-sm btn-outline-secondary"
+                            title="Edit Product"
                             onClick={() =>
-                              openMovementModal('Stock Out', item)
+                              openProductModal(product, 'edit')
                             }
                           >
-                            - Out
+                            <i className="bi bi-pencil me-1"></i>
+                            Edit
                           </button>
 
                         </div>
@@ -425,7 +452,8 @@ const Inventory = () => {
                 })
               ) : (
                 <tr>
-                  <td colSpan="7" className="text-center text-muted py-4">
+                  <td colSpan="6" className="text-center text-muted py-4">
+                    <i className="bi bi-search fs-4 d-block mb-2"></i>
                     No products found.
                   </td>
                 </tr>
@@ -433,92 +461,18 @@ const Inventory = () => {
 
             </tbody>
           </table>
-
         </div>
       </div>
 
-      {/* STOCK MOVEMENT TRACKING LOG */}
-      <div className="card dash-card p-3">
-
-        <h6 className="fw-bold text-dark mb-3">
-          <i className="bi bi-arrow-left-right text-primary me-2"></i>
-          Stock Movement Tracking Log
-        </h6>
-
-        <div className="table-responsive">
-
-          <table className="table table-sm table-hover align-middle mb-0">
-
-            <thead className="table-light small text-muted">
-              <tr>
-                <th>Tracking ID</th>
-                <th>Time / Date</th>
-                <th>Product</th>
-                <th>Movement</th>
-                <th>Quantity</th>
-                <th>Reference / Note</th>
-              </tr>
-            </thead>
-
-            <tbody className="small">
-
-              {movements.map((log) => (
-                <tr key={log.id}>
-
-                  <td className="fw-bold text-primary">
-                    {log.id}
-                  </td>
-
-                  <td>{log.date}</td>
-
-                  <td className="fw-semibold">
-                    {log.product}
-                  </td>
-
-                  <td>
-                    <span
-                      className={`badge ${
-                        log.type === 'Stock In'
-                          ? 'bg-success-subtle text-success'
-                          : 'bg-danger-subtle text-danger'
-                      }`}
-                    >
-                      {log.type}
-                    </span>
-                  </td>
-
-                  <td className="fw-bold">
-                    {log.type === 'Stock In' ? '+' : '-'}
-                    {log.qty}
-                  </td>
-
-                  <td>{log.note}</td>
-
-                </tr>
-              ))}
-
-              {movements.length === 0 && (
-                <tr>
-                  <td colSpan="6" className="text-center text-muted py-3">
-                    No stock movements recorded yet.
-                  </td>
-                </tr>
-              )}
-
-            </tbody>
-
-          </table>
-
-        </div>
-      </div>
-
-      {/* MODAL 1: ADD NEW PRODUCT */}
+      {/* ADD PRODUCT MODAL */}
       {showAddModal && (
-
         <div
-          className="modal d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+          className="inventory-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowAddModal(false);
+            }
+          }}
         >
 
           <div className="modal-dialog modal-dialog-centered">
@@ -544,131 +498,50 @@ const Inventory = () => {
 
                 <div className="modal-body">
 
-                  <div className="mb-3">
+                  <div className="mb-4">
                     <label className="form-label fw-semibold">
-                      Product Name
+                      Product Name *
                     </label>
 
                     <input
                       type="text"
                       className="form-control"
-                      placeholder="e.g. Wheat Flour (50Kg)"
-                      value={newProduct.name}
-                      onChange={(e) =>
-                        setNewProduct({
-                          ...newProduct,
-                          name: e.target.value
-                        })
-                      }
+                      placeholder="e.g. Beef, Goat Meat, Chicken"
+                      value={newProductName}
+                      onChange={(e) => setNewProductName(e.target.value)}
                       required
+                      autoFocus
                     />
                   </div>
 
-                  <div className="mb-3">
+                  <div className="mb-4">
                     <label className="form-label fw-semibold">
-                      Category
+                      Category *
                     </label>
 
                     <select
                       className="form-select"
-                      value={newProduct.category}
-                      onChange={(e) =>
-                        setNewProduct({
-                          ...newProduct,
-                          category: e.target.value
-                        })
-                      }
+                      value={newProductCategory}
+                      onChange={(e) => setNewProductCategory(e.target.value)}
+                      required
                     >
-                      <option value="Food & Grains">Food & Grains</option>
-                      <option value="Cooking Oils">Cooking Oils</option>
-                      <option value="Cleaning">Cleaning</option>
-                      <option value="Beverages">Beverages</option>
+                      <option value="">Select category</option>
+
+                      {categories.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
                     </select>
                   </div>
 
-                  <div className="row g-3">
-
-                    <div className="col-6">
-                      <label className="form-label fw-semibold">
-                        Buying Price (TZS)
-                      </label>
-
-                      <input
-                        type="number"
-                        min="1"
-                        className="form-control"
-                        value={newProduct.buyPrice}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            buyPrice: e.target.value
-                          })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-6">
-                      <label className="form-label fw-semibold">
-                        Selling Price (TZS)
-                      </label>
-
-                      <input
-                        type="number"
-                        min="1"
-                        className="form-control"
-                        value={newProduct.sellPrice}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            sellPrice: e.target.value
-                          })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-6">
-                      <label className="form-label fw-semibold">
-                        Initial Stock Qty
-                      </label>
-
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-control"
-                        value={newProduct.stock}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            stock: e.target.value
-                          })
-                        }
-                        required
-                      />
-                    </div>
-
-                    <div className="col-6">
-                      <label className="form-label fw-semibold">
-                        Re-order Alert Level
-                      </label>
-
-                      <input
-                        type="number"
-                        min="0"
-                        className="form-control"
-                        value={newProduct.minLevel}
-                        onChange={(e) =>
-                          setNewProduct({
-                            ...newProduct,
-                            minLevel: e.target.value
-                          })
-                        }
-                        required
-                      />
-                    </div>
-
+                  <div className="alert alert-light border small mb-0">
+                    <i className="bi bi-info-circle text-primary me-2"></i>
+                    Product Code will be generated automatically.
+                    Initial stock balance will be 0 kg. Use Stock In to
+                    record incoming stock.
                   </div>
+
                 </div>
 
                 <div className="modal-footer">
@@ -698,172 +571,303 @@ const Inventory = () => {
         </div>
       )}
 
-      {/* MODAL 2: STOCK IN / STOCK OUT */}
-      {movementModal.show && (
-
+      {/* MANAGE CATEGORIES MODAL */}
+      {showCategoryModal && (
         <div
-          className="modal d-block"
-          tabIndex="-1"
-          style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
+          className="inventory-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowCategoryModal(false);
+            }
+          }}
         >
 
           <div className="modal-dialog modal-dialog-centered">
 
             <div className="modal-content border-0 shadow">
 
-              <div
-                className={`modal-header ${
-                  movementModal.type === 'Stock In'
-                    ? 'bg-success text-white'
-                    : 'bg-warning text-dark'
-                }`}
-              >
+              <div className="modal-header bg-primary text-white">
 
                 <h5 className="modal-title fw-bold">
-
-                  <i
-                    className={`bi ${
-                      movementModal.type === 'Stock In'
-                        ? 'bi-plus-circle'
-                        : 'bi-dash-circle'
-                    } me-2`}
-                  ></i>
-
-                  Record {movementModal.type}
-
+                  <i className="bi bi-tags me-2"></i>
+                  Manage Categories
                 </h5>
 
                 <button
                   type="button"
-                  className="btn-close"
-                  onClick={() =>
-                    setMovementModal({
-                      show: false,
-                      type: 'Stock In',
-                      product: null
-                    })
-                  }
+                  className="btn-close btn-close-white"
+                  onClick={() => setShowCategoryModal(false)}
                 ></button>
 
               </div>
 
-              <form onSubmit={handleMovementSubmit}>
+              <form onSubmit={handleAddCategory}>
 
                 <div className="modal-body">
 
-                  {errorMsg && (
-                    <div className="alert alert-danger py-2 small">
-                      <i className="bi bi-exclamation-triangle me-2"></i>
-                      {errorMsg}
-                    </div>
-                  )}
+                  <label className="form-label fw-semibold">
+                    New Category Name
+                  </label>
 
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Select Product
-                    </label>
-
-                    <select
-                      className="form-select"
-                      value={movementModal.product?.id || ''}
-                      onChange={(e) => {
-                        const selected = products.find(
-                          (p) => p.id === e.target.value
-                        );
-
-                        setMovementModal({
-                          ...movementModal,
-                          product: selected
-                        });
-                      }}
-                      required
-                    >
-
-                      {products.map((p) => (
-                        <option key={p.id} value={p.id}>
-                          {p.name} (Available: {p.stock})
-                        </option>
-                      ))}
-
-                    </select>
-                  </div>
-
-                  {movementModal.product && (
-                    <div className="alert alert-light border py-2 small">
-                      Available Stock:
-                      <strong className="ms-2">
-                        {movementModal.product.stock} units
-                      </strong>
-                    </div>
-                  )}
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Quantity ({movementModal.type})
-                    </label>
-
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      className="form-control"
-                      placeholder="Enter quantity"
-                      value={moveQty}
-                      onChange={(e) => setMoveQty(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="mb-3">
-                    <label className="form-label fw-semibold">
-                      Note / Reference (Optional)
-                    </label>
-
+                  <div className="input-group mb-3">
                     <input
                       type="text"
                       className="form-control"
-                      placeholder={
-                        movementModal.type === 'Stock In'
-                          ? 'e.g. Invoice #105'
-                          : 'e.g. Sold to Shop B'
-                      }
-                      value={moveNote}
-                      onChange={(e) => setMoveNote(e.target.value)}
+                      placeholder="e.g. Dairy Products"
+                      value={newCategoryName}
+                      onChange={(e) => {
+                        setNewCategoryName(e.target.value);
+                        setCategoryMessage('');
+                      }}
+                      required
                     />
+
+                    <button
+                      type="submit"
+                      className="btn btn-primary"
+                    >
+                      Add
+                    </button>
+                  </div>
+
+                  {categoryMessage && (
+                    <div className="alert alert-danger py-2 small">
+                      {categoryMessage}
+                    </div>
+                  )}
+
+                  <h6 className="fw-bold mt-4 mb-3">
+                    Available Categories ({categories.length})
+                  </h6>
+
+                  <div className="category-list">
+                    {categories.map((category) => (
+                      <div
+                        key={category}
+                        className="category-list-item"
+                      >
+                        <span>
+                          <i className="bi bi-tag me-2 text-primary"></i>
+                          {category}
+                        </span>
+
+                        <span className="badge bg-light text-dark border">
+                          {products.filter(
+                            (product) => product.category === category
+                          ).length} products
+                        </span>
+                      </div>
+                    ))}
                   </div>
 
                 </div>
 
                 <div className="modal-footer">
-
                   <button
                     type="button"
                     className="btn btn-secondary"
-                    onClick={() =>
-                      setMovementModal({
-                        show: false,
-                        type: 'Stock In',
-                        product: null
-                      })
-                    }
+                    onClick={() => setShowCategoryModal(false)}
                   >
-                    Cancel
+                    Close
                   </button>
-
-                  <button
-                    type="submit"
-                    className={`btn fw-semibold ${
-                      movementModal.type === 'Stock In'
-                        ? 'btn-success'
-                        : 'btn-warning'
-                    }`}
-                  >
-                    Confirm {movementModal.type}
-                  </button>
-
                 </div>
 
               </form>
+
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* VIEW / EDIT PRODUCT MODAL */}
+      {selectedProduct && (
+        <div
+          className="inventory-modal-backdrop"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeProductModal();
+          }}
+        >
+
+          <div className="modal-dialog modal-dialog-centered">
+
+            <div className="modal-content border-0 shadow">
+
+              <div className="modal-header">
+
+                <h5 className="modal-title fw-bold">
+                  {modalType === 'view'
+                    ? 'Product Details'
+                    : 'Edit Product'}
+                </h5>
+
+                <button
+                  type="button"
+                  className="btn-close"
+                  onClick={closeProductModal}
+                ></button>
+
+              </div>
+
+              {modalType === 'view' ? (
+
+                <div className="modal-body">
+
+                  <div className="mb-4">
+                    <label className="text-muted small">
+                      Product Code
+                    </label>
+                    <div className="fw-bold text-primary">
+                      {selectedProduct.id}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="text-muted small">
+                      Product Name
+                    </label>
+                    <div className="fw-semibold">
+                      {selectedProduct.name}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="text-muted small">
+                      Category
+                    </label>
+                    <div className="fw-semibold">
+                      {selectedProduct.category}
+                    </div>
+                  </div>
+
+                  <div className="mb-4">
+                    <label className="text-muted small">
+                      Available Stock
+                    </label>
+                    <div className="fw-bold fs-4 text-primary">
+                      {getAvailableStock(selectedProduct.name).toLocaleString()} kg
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="text-muted small">
+                      Stock Status
+                    </label>
+                    <div>
+                      <span
+                        className={`badge ${
+                          getAvailableStock(selectedProduct.name) > 0
+                            ? 'inventory-status-in'
+                            : 'inventory-status-out'
+                        }`}
+                      >
+                        {getAvailableStock(selectedProduct.name) > 0
+                          ? 'In Stock'
+                          : 'Out of Stock'}
+                      </span>
+                    </div>
+                  </div>
+
+                </div>
+
+              ) : (
+
+                <form onSubmit={handleEditProduct}>
+
+                  <div className="modal-body">
+
+                    <div className="mb-4">
+                      <label className="form-label text-muted small">
+                        Product Code
+                      </label>
+
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedProduct.id}
+                        disabled
+                      />
+                    </div>
+
+                    <div className="mb-4">
+                      <label className="form-label fw-semibold">
+                        Product Name
+                      </label>
+
+                      <input
+                        type="text"
+                        className="form-control"
+                        value={selectedProduct.name}
+                        onChange={(e) =>
+                          setSelectedProduct({
+                            ...selectedProduct,
+                            name: e.target.value
+                          })
+                        }
+                        required
+                      />
+                    </div>
+
+                    <div className="mb-4">
+                      <label className="form-label fw-semibold">
+                        Category
+                      </label>
+
+                      <select
+                        className="form-select"
+                        value={selectedProduct.category}
+                        onChange={(e) =>
+                          setSelectedProduct({
+                            ...selectedProduct,
+                            category: e.target.value
+                          })
+                        }
+                        required
+                      >
+                        {categories.map((category) => (
+                          <option key={category} value={category}>
+                            {category}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="alert alert-light border small mb-0">
+                      Stock balance is updated through Stock In and Stock Out,
+                      not by editing the product.
+                    </div>
+
+                  </div>
+
+                  <div className="modal-footer">
+
+                    <button
+                      type="button"
+                      className="btn btn-secondary"
+                      onClick={closeProductModal}
+                    >
+                      Cancel
+                    </button>
+
+                    <button type="submit" className="btn btn-primary">
+                      Save Changes
+                    </button>
+
+                  </div>
+
+                </form>
+
+              )}
+
+              {modalType === 'view' && (
+                <div className="modal-footer">
+                  <button
+                    className="btn btn-secondary"
+                    onClick={closeProductModal}
+                  >
+                    Close
+                  </button>
+                </div>
+              )}
 
             </div>
           </div>

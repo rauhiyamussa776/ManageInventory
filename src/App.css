@@ -196,3 +196,168 @@ body {
     padding: 10px 16px;
   }
 }
+
+/* Ficha Header na Footer za Print kwenye skrini ya kawaida */
+.print-only-header,
+.print-only-footer {
+  display: none;
+}
+
+/* Mipangilio maalum wakati wa ku-Print */
+@media print {
+  /* Ficha Sidebar, Navbar, Footer ya kawaida, na Vitufe */
+  .sidebar-container,
+  .top-navbar,
+  .footer,
+  .no-print {
+    display: none !important;
+  }
+
+  /* Tanua sehemu kuu ichukue karatasi nzima */
+  .app-layout,
+  .main-section,
+  main {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Onyesha Header ya Kampuni Juu */
+  .print-only-header {
+    display: block !important;
+    text-align: center;
+    border-bottom: 2px solid #0a2540;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  /* Onyesha Footer ya Aliye-print Chini */
+  .print-only-footer {
+    display: block !important;
+    margin-top: 30px;
+    padding-top: 10px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+
+  /* Ondoa vivuli vya kadi ili karatasi itoke safi */
+  .dash-card {
+    box-shadow: none !important;
+    border: 1px solid #dee2e6 !important;
+  }
+}
+
+@media print {
+  /* Hii inaondoa localhost, URL, na namba za kurasa za browser */
+  @page {
+    margin: 0;
+  }
+
+  /* Hii inaweka nafasi safi pembeni mwa karatasi yako (1.5cm) */
+  body {
+    margin: 1.5cm !important;
+    background: #ffffff !important;
+  }
+
+  .sidebar-container,
+  .top-navbar,
+  .footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .app-layout,
+  .main-section,
+  main {
+    display: block !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  .print-only-header {
+    display: block !important;
+    text-align: center;
+    border-bottom: 2px solid #0a2540;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+  }
+
+  .print-only-footer {
+    display: block !important;
+    margin-top: 30px;
+    padding-top: 10px;
+    border-top: 1px solid #cbd5e1;
+    font-size: 0.85rem;
+    color: #334155;
+  }
+}
+
+
+
+/* Inventory Sidebar Dropdown */
+
+.inventory-submenu {
+  margin-left: 18px;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.inventory-submenu .inventory-submenu-link {
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: 15px;
+  font-size: 0.88rem;
+}
+
+.inventory-submenu .inventory-submenu-link i {
+  font-size: 1rem;
+}
+
+
+
+/* Inventory Dropdown Button */
+.inventory-toggle {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  justify-content: space-between;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Inventory Submenu */
+.inventory-submenu {
+  display: flex;
+  flex-direction: column;
+  margin-left: 18px;
+  padding-left: 10px;
+  border-left: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.inventory-submenu .inventory-submenu-link {
+  display: flex;
+  align-items: center;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+  color: rgba(255, 255, 255, 0.78);
+  text-decoration: none;
+  border-radius: 8px;
+  font-size: 0.88rem;
+}
+
+.inventory-submenu .inventory-submenu-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.inventory-submenu .inventory-submenu-link.active {
+  background: #0d6efd;
+  color: #fff;
+}
+
