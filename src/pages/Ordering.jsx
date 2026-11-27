@@ -1,231 +1,324 @@
-import React, { useState } from 'react';
+
+import React, { useEffect, useMemo, useState } from 'react';
 import './Dashboard.css';
+import './Ordering.css';
+
+const PRODUCTS_KEY = 'rahanProducts';
+const STOCK_IN_KEY = 'rahanStockInHistory';
+
+const readStorage = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) || [];
+  } catch {
+    return [];
+  }
+};
 
 const Ordering = ({ currentUser = 'Admin' }) => {
-  const [stockLevels, setStockLevels] = useState([
-    { id: 'PRD-002', name: 'White Sugar', category: 'Dry Foods', availableKg: 45.0, minLevelKg: 100.0, targetKg: 500.0 },
-    { id: 'PRD-005', name: 'Cooking Oil (Bulk)', category: 'Oils & Fats', availableKg: 35.5, minLevelKg: 80.0, targetKg: 300.0 },
-    { id: 'PRD-001', name: 'Basmati Rice', category: 'Grains', availableKg: 120.5, minLevelKg: 150.0, targetKg: 600.0 },
-    { id: 'PRD-003', name: 'Wheat Flour', category: 'Flour', availableKg: 280.0, minLevelKg: 150.0, targetKg: 500.0 },
-    { id: 'PRD-004', name: 'Yellow Beans', category: 'Grains', availableKg: 310.0, minLevelKg: 120.0, targetKg: 400.0 },
-  ]);
-
-  const [editModal, setEditModal] = useState({ show: false, item: null });
-  const [minInput, setMinInput] = useState('');
-  const [targetInput, setTargetInput] = useState('');
+  const [products, setProducts] = useState(() => readStorage(PRODUCTS_KEY));
+  const [stockInHistory, setStockInHistory] = useState(() => readStorage(STOCK_IN_KEY));
+  const [searchTerm, setSearchTerm] = useState('');
   const [printTimestamp, setPrintTimestamp] = useState('');
 
-  const lowStockItems = stockLevels.filter((item) => item.availableKg <= item.minLevelKg);
+  // Refresh data whenever this page is opened or focused.
+  useEffect(() => {
+    const refreshData = () => {
+      setProducts(readStorage(PRODUCTS_KEY));
+      setStockInHistory(readStorage(STOCK_IN_KEY));
+    };
+
+    window.addEventListener('focus', refreshData);
+    window.addEventListener('storage', refreshData);
+
+    return () => {
+      window.removeEventListener('focus', refreshData);
+      window.removeEventListener('storage', refreshData);
+    };
+  }, []);
+
+  // Calculate available stock from all remaining batches.
+  const getAvailableStock = (productName) => {
+    return stockInHistory
+      .filter((batch) => batch.productName === productName)
+      .reduce((total, batch) => {
+        const remaining = Number(
+          batch.quantityRemaining ?? batch.quantity ?? 0
+        );
+
+        return total + Math.max(0, remaining);
+      }, 0);
+  };
+
+  const productStockList = useMemo(() => {
+    return products.map((product) => {
+      const availableStock = getAvailableStock(product.name);
+      const minimumStock = Number(product.minStockLevel ?? 20);
+
+      let status = 'In Stock';
+
+      if (availableStock <= 0) {
+        status = 'Out of Stock';
+      } else if (availableStock <= minimumStock) {
+        status = 'Low Stock';
+      }
+
+      return {
+        ...product,
+        availableStock,
+        minimumStock,
+        status,
+      };
+    });
+  }, [products, stockInHistory]);
+
+  const lowStockItems = productStockList.filter(
+    (item) => item.status === 'Low Stock'
+  );
+
+  const outOfStockItems = productStockList.filter(
+    (item) => item.status === 'Out of Stock'
+  );
+
+  const filteredLowStock = lowStockItems.filter((item) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      item.name.toLowerCase().includes(search) ||
+      item.category.toLowerCase().includes(search) ||
+      item.id.toLowerCase().includes(search)
+    );
+  });
+
+  const filteredOutOfStock = outOfStockItems.filter((item) => {
+    const search = searchTerm.toLowerCase();
+
+    return (
+      item.name.toLowerCase().includes(search) ||
+      item.category.toLowerCase().includes(search) ||
+      item.id.toLowerCase().includes(search)
+    );
+  });
 
   const handlePrint = () => {
-    const now = new Date();
-    const formattedDateTime = now.toLocaleString('en-GB', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-    });
-    setPrintTimestamp(formattedDateTime);
-
-    setTimeout(() => {
-      window.print();
-    }, 150);
-  };
-
-  const openEditModal = (item) => {
-    setMinInput(item.minLevelKg);
-    setTargetInput(item.targetKg);
-    setEditModal({ show: true, item });
-  };
-
-  const handleUpdateLevel = (e) => {
-    e.preventDefault();
-    const updated = stockLevels.map((p) =>
-      p.id === editModal.item.id
-        ? { ...p, minLevelKg: parseFloat(minInput), targetKg: parseFloat(targetInput) }
-        : p
+    setPrintTimestamp(
+      new Date().toLocaleString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
     );
-    setStockLevels(updated);
-    setEditModal({ show: false, item: null });
+
+    setTimeout(() => window.print(), 200);
   };
+
+  const renderProductTable = (items, emptyMessage) => (
+    <div className="table-responsive">
+      <table className="table table-hover align-middle mb-0 ordering-table">
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Product Code</th>
+            <th>Product Name</th>
+            <th>Category</th>
+            <th>Current Stock</th>
+            <th>Minimum Stock</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {items.length > 0 ? (
+            items.map((item, index) => (
+              <tr key={item.id}>
+                <td>{index + 1}</td>
+                <td className="fw-semibold text-primary">{item.id}</td>
+                <td className="fw-semibold text-dark">{item.name}</td>
+                <td>{item.category}</td>
+                <td className="fw-bold">
+                  {item.availableStock.toFixed(2)} kg
+                </td>
+                <td>{item.minimumStock.toFixed(2)} kg</td>
+                <td>
+                  <span
+                    className={`badge ${
+                      item.status === 'Out of Stock'
+                        ? 'ordering-badge-out'
+                        : 'ordering-badge-low'
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="7" className="text-center py-4 text-muted">
+                {emptyMessage}
+              </td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
 
   return (
-    <div className="container-fluid px-0">
-      
-      {/* HEADER YA KARATASI YA PRINT PEKEE */}
-      <div className="print-only-header">
-        <h3 className="fw-bold mb-1" style={{ color: '#0a2540', letterSpacing: '1px' }}>
-          RAHAN SUPPLIES
-        </h3>
-        <p className="mb-1 fw-semibold text-uppercase small">Low Stock & Restock Report</p>
-        <small className="text-muted">Date & Time Printed: <strong>{printTimestamp}</strong></small>
-      </div>
+    <div className="ordering-page">
 
-      {/* HEADER YA SKRINI (Inajificha kwenye Print) */}
-      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3 no-print">
+      {/* SCREEN HEADER */}
+      <div className="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4 no-print">
         <div>
-          <h4 className="fw-bold text-dark mb-1">Low Stock Alerts & Re-order Levels</h4>
+          <h4 className="fw-bold text-dark mb-1">Order & Re-order</h4>
           <p className="text-muted small mb-0">
-            Monitor items running low before hotel orders arrive, and adjust minimum alert thresholds (Kg).
+            Monitor products that need additional stock.
           </p>
         </div>
 
-        <button 
-          className="btn btn-primary btn-sm px-3 py-2 fw-semibold shadow-sm"
+        <button
+          className="btn btn-primary px-4 py-2 fw-semibold"
           onClick={handlePrint}
+          disabled={lowStockItems.length + outOfStockItems.length === 0}
         >
-          <i className="bi bi-printer me-2"></i>Print Restock List
+          <i className="bi bi-printer me-2"></i>
+          Print Re-order Report
         </button>
       </div>
 
-      {/* 1. JEDWALI LA LOW STOCK PEKEE (Linatoka kwenye Print) */}
-      <div className="card dash-card p-3 mb-4 border-start border-4 border-warning">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="fw-bold text-dark mb-0">
-            <i className="bi bi-exclamation-triangle-fill text-warning me-2 no-print"></i>
-            Items Running Low ({lowStockItems.length} Alerts)
-          </h6>
-          <span className="badge badge-soft-amber px-3 py-2 no-print">Action Required</span>
-        </div>
-
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light small text-muted">
-              <tr>
-                <th>Code</th>
-                <th>Product Name</th>
-                <th>Available Inside</th>
-                <th>Minimum Alert Level</th>
-                <th>Suggested Restock</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody className="small">
-              {lowStockItems.map((item) => {
-                const neededKg = Math.max(0, item.targetKg - item.availableKg);
-                const isCritical = item.availableKg <= item.minLevelKg / 2;
-
-                return (
-                  <tr key={item.id}>
-                    <td className="fw-bold text-primary">{item.id}</td>
-                    <td className="fw-bold text-dark">{item.name}</td>
-                    <td className="fw-bold text-danger fs-6">{item.availableKg.toFixed(2)} Kg</td>
-                    <td>{item.minLevelKg.toFixed(2)} Kg</td>
-                    <td className="fw-bold text-success">+{neededKg.toFixed(2)} Kg</td>
-                    <td>
-                      <span className={`badge rounded-pill ${isCritical ? 'badge-soft-red' : 'badge-soft-amber'}`}>
-                        {isCritical ? 'Critical Low' : 'Low Stock'}
-                      </span>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* 2. JEDWALI LA CONFIGURE (Limewekwa 'no-print' ili lisitokee kwenye karatasi) */}
-      <div className="card dash-card p-3 no-print">
-        <div className="d-flex justify-content-between align-items-center mb-3">
-          <h6 className="fw-bold text-dark mb-0">
-            <i className="bi bi-sliders text-primary me-2"></i>Configure Re-order Thresholds (All Products)
-          </h6>
-        </div>
-
-        <div className="table-responsive">
-          <table className="table table-hover align-middle mb-0">
-            <thead className="table-light small text-muted">
-              <tr>
-                <th>Code</th>
-                <th>Product Name</th>
-                <th>Category</th>
-                <th>Current Stock (Kg)</th>
-                <th>Min Alert Level (Kg)</th>
-                <th>Full Target Stock (Kg)</th>
-                <th className="text-end">Settings</th>
-              </tr>
-            </thead>
-            <tbody className="small">
-              {stockLevels.map((item) => {
-                const isLow = item.availableKg <= item.minLevelKg;
-                return (
-                  <tr key={item.id}>
-                    <td className="fw-semibold text-primary">{item.id}</td>
-                    <td className="fw-semibold text-dark">{item.name}</td>
-                    <td>{item.category}</td>
-                    <td className={`fw-bold ${isLow ? 'text-danger' : 'text-success'}`}>
-                      {item.availableKg.toFixed(2)} Kg
-                    </td>
-                    <td className="fw-semibold">{item.minLevelKg.toFixed(2)} Kg</td>
-                    <td className="text-muted">{item.targetKg.toFixed(2)} Kg</td>
-                    <td className="text-end">
-                      <button
-                        className="btn btn-sm btn-outline-primary"
-                        onClick={() => openEditModal(item)}
-                      >
-                        <i className="bi bi-pencil-square me-1"></i>Edit Level
-                      </button>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      {/* FOOTER YA KARATASI YA PRINT PEKEE */}
-      <div className="print-only-footer">
-        <div className="d-flex justify-content-between">
-          <span>Printed by: <strong>{currentUser}</strong></span>
-          <span>Rahan Supplies Inventory System</span>
-        </div>
-      </div>
-
-      {/* MODAL YA EDIT LEVEL */}
-      {editModal.show && (
-        <div className="admin-modal-backdrop no-print">
-          <div className="admin-modal-card">
-            <div className="p-3 bg-primary text-white d-flex justify-content-between align-items-center">
-              <h5 className="mb-0 fw-bold">Set Alert Level: {editModal.item?.name}</h5>
-              <button className="btn-close btn-close-white" onClick={() => setEditModal({ show: false, item: null })}></button>
+      {/* SUMMARY CARDS */}
+      <div className="row g-3 mb-4 no-print">
+        <div className="col-12 col-sm-6 col-xl-4">
+          <div className="card ordering-summary-card h-100">
+            <div className="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <p className="text-muted small mb-1">Products Requiring Attention</p>
+                <h3 className="fw-bold mb-0">
+                  {lowStockItems.length + outOfStockItems.length}
+                </h3>
+              </div>
+              <div className="ordering-icon ordering-icon-blue">
+                <i className="bi bi-box-seam"></i>
+              </div>
             </div>
-            <form onSubmit={handleUpdateLevel}>
-              <div className="p-4">
-                <div className="mb-3">
-                  <label className="form-label small fw-semibold">Minimum Alert Level (Kg)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    className="form-control"
-                    value={minInput}
-                    onChange={(e) => setMinInput(e.target.value)}
-                    required
-                  />
-                </div>
-                <div className="mb-2">
-                  <label className="form-label small fw-semibold">Full Target Stock Capacity (Kg)</label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    className="form-control"
-                    value={targetInput}
-                    onChange={(e) => setTargetInput(e.target.value)}
-                    required
-                  />
-                </div>
-              </div>
-              <div className="px-4 py-3 bg-light d-flex justify-content-end gap-2 border-top">
-                <button type="button" className="btn btn-secondary" onClick={() => setEditModal({ show: false, item: null })}>Cancel</button>
-                <button type="submit" className="btn btn-primary fw-semibold">Update Threshold</button>
-              </div>
-            </form>
           </div>
         </div>
-      )}
+
+        <div className="col-12 col-sm-6 col-xl-4">
+          <div className="card ordering-summary-card h-100">
+            <div className="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <p className="text-muted small mb-1">Low Stock Products</p>
+                <h3 className="fw-bold text-warning mb-0">
+                  {lowStockItems.length}
+                </h3>
+              </div>
+              <div className="ordering-icon ordering-icon-amber">
+                <i className="bi bi-exclamation-triangle"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div className="col-12 col-sm-6 col-xl-4">
+          <div className="card ordering-summary-card h-100">
+            <div className="card-body d-flex justify-content-between align-items-center">
+              <div>
+                <p className="text-muted small mb-1">Out of Stock Products</p>
+                <h3 className="fw-bold text-danger mb-0">
+                  {outOfStockItems.length}
+                </h3>
+              </div>
+              <div className="ordering-icon ordering-icon-red">
+                <i className="bi bi-x-circle"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* SEARCH */}
+      <div className="card ordering-search-card p-3 mb-4 no-print">
+        <div className="row align-items-center g-2">
+          <div className="col-12 col-md-7">
+            <div className="input-group">
+              <span className="input-group-text bg-white">
+                <i className="bi bi-search text-muted"></i>
+              </span>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Search product name, code or category..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="col-12 col-md-5 text-md-end">
+            <small className="text-muted">
+              {lowStockItems.length + outOfStockItems.length} products need attention
+            </small>
+          </div>
+        </div>
+      </div>
+
+      {/* PRINT REPORT AREA */}
+      <div className="ordering-print-area">
+
+        <div className="ordering-print-header">
+          <h3 className="fw-bold mb-1">RAHAN SUPPLIES</h3>
+          <h5 className="fw-semibold mb-2">RE-ORDER REPORT</h5>
+          <p className="mb-1">
+            Report Date: {printTimestamp || new Date().toLocaleDateString('en-GB')}
+          </p>
+          <p className="mb-0">
+            Prepared by: {currentUser}
+          </p>
+        </div>
+
+        {/* LOW STOCK */}
+        <div className="card dash-card p-3 mb-4 ordering-report-card">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h6 className="fw-bold mb-0">
+              <i className="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+              Low Stock Products
+            </h6>
+            <span className="badge ordering-badge-low">
+              {lowStockItems.length} Products
+            </span>
+          </div>
+
+          {renderProductTable(
+            filteredLowStock,
+            'No low stock products found.'
+          )}
+        </div>
+
+        {/* OUT OF STOCK */}
+        <div className="card dash-card p-3 mb-4 ordering-report-card">
+          <div className="d-flex justify-content-between align-items-center mb-3">
+            <h6 className="fw-bold mb-0">
+              <i className="bi bi-x-circle-fill text-danger me-2"></i>
+              Out of Stock Products
+            </h6>
+            <span className="badge ordering-badge-out">
+              {outOfStockItems.length} Products
+            </span>
+          </div>
+
+          {renderProductTable(
+            filteredOutOfStock,
+            'No out of stock products found.'
+          )}
+        </div>
+
+        <div className="ordering-print-footer">
+          <span>RAHAN SUPPLIES Inventory Management System</span>
+          <span>Printed by: {currentUser}</span>
+        </div>
+      </div>
 
     </div>
   );

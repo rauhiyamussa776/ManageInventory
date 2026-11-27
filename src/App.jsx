@@ -20,6 +20,7 @@ import Ordering from './pages/Ordering';
 import Storage from './pages/Storage';
 import StockIn from './pages/StockIn';
 import StockOut from './pages/StockOut';
+import StockBatches from './pages/StockBatches';
 import StockMovements from './pages/StockMovements';
 
 import './App.css';
@@ -141,7 +142,7 @@ function App() {
 
           <Route
             path="/stock-batches"
-            element={<ComingSoon title="Stock Batches" />}
+            element={<StockBatches />}
           />
 
           <Route
